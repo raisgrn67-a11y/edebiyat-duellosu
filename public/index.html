@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edebiyat Düellosu — 9. Sınıf</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font-family:'Trebuchet MS',Verdana,sans-serif;min-height:100vh;color:#fff;
+  background:#46178f;background-image:radial-gradient(circle at 15% 20%,rgba(255,255,255,.10) 0 60px,transparent 61px),radial-gradient(circle at 85% 80%,rgba(255,255,255,.08) 0 90px,transparent 91px),linear-gradient(160deg,#5b21b6,#2a0a5e)}
+ .wrap{max-width:860px;margin:0 auto;padding:24px 14px 56px}
+ h1{font-size:clamp(30px,7vw,52px);text-align:center;margin:4px 0 0;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#fff;text-shadow:0 4px 0 #1a0533}
+ h1 .y{color:#ffd21f}
+ .sub{text-align:center;font-weight:bold;opacity:.9;margin:2px 0 20px}
+ .card{background:#fff;color:#1a0533;border:4px solid #1a0533;border-radius:20px;padding:22px;box-shadow:0 10px 0 #1a0533}
+ .dark{background:#2a0a5e;color:#fff;border-color:#ffd21f;box-shadow:0 10px 0 #12032b}
+ label{display:block;font-weight:900;letter-spacing:.5px;margin:16px 0 8px;font-size:15px}
+ input{width:100%;padding:13px 14px;border-radius:12px;border:3px solid #1a0533;background:#fffbe8;color:#1a0533;font-size:17px;font-family:inherit;font-weight:bold}
+ input:focus{outline:3px solid #ffd21f}
+ button{cursor:pointer;border-radius:14px;padding:13px 20px;font-size:16px;font-family:inherit;font-weight:900;transition:.12s;border:3px solid #1a0533}
+ .main{background:#26890c;color:#fff;width:100%;margin-top:14px;box-shadow:0 6px 0 #14510a;font-size:19px;text-transform:uppercase}
+ .main:hover:not(:disabled){transform:translateY(-2px)} .main:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #14510a}
+ .main:disabled{opacity:.45;cursor:not-allowed}
+ .ghost{background:#fff;color:#46178f;width:100%;margin-top:10px}
+ .row{display:flex;gap:10px}.row input{flex:1}.row button{margin:0;white-space:nowrap;background:#1368ce;color:#fff;box-shadow:0 6px 0 #0a3a75}
+ .err{color:#e21b3c;min-height:20px;margin-top:10px;font-weight:bold;font-size:14px;text-align:center}
+ .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+ @media(max-width:560px){.modes{grid-template-columns:repeat(2,1fr)}}
+ .mode{border:3px solid #1a0533;border-radius:16px;padding:14px 6px;text-align:center;background:#f3efff;cursor:pointer}
+ .mode .e{font-size:32px}.mode .t{font-weight:900;font-size:15px}.mode .d{font-size:12px;opacity:.75;font-weight:bold}
+ .mode.sel{background:#ffd21f;transform:scale(1.03);box-shadow:0 5px 0 #1a0533}
+ .chars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+ @media(max-width:560px){.chars{grid-template-columns:repeat(4,1fr);gap:7px}}
+ .ch{border:3px solid #1a0533;border-radius:16px;padding:10px 4px;text-align:center;background:#fff;cursor:pointer}
+ .ch .e{font-size:34px}.ch .n{font-size:11px;font-weight:900;line-height:1.15}
+ .ch.sel{outline:4px solid #ffd21f;background:#fff3bf;transform:scale(1.05)}
+ .hint{font-size:13px;opacity:.75;font-weight:bold;margin-top:6px}
+ .code{font-size:clamp(34px,9vw,52px);letter-spacing:10px;text-align:center;font-weight:900;color:#46178f;margin:4px 0}
+ .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+ .slot{border:3px solid;border-radius:16px;padding:12px 8px;text-align:center;background:#fff;color:#1a0533}
+ .slot .e{font-size:36px}.slot .n{font-weight:900;word-break:break-word}
+ .slot.empty{border-style:dashed;border-color:#9b8ec4;color:#9b8ec4;background:#f6f3ff}
+ .badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;color:#fff;margin-top:4px}
+ .bA{background:#1368ce}.bB{background:#e21b3c}
+ .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:12px}
+ .sc{background:#f3efff;border:3px solid #1a0533;border-radius:14px;padding:8px;text-align:center;color:#1a0533}
+ .sc .v{font-size:26px;font-weight:900;color:#46178f}.sc .nm{font-weight:900;font-size:14px;word-break:break-word}
+ .mid{display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:900;padding:0 4px}
+ .meta{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px;color:#46178f}
+ .cat{background:#ffd21f;border:2px solid #1a0533;border-radius:999px;padding:3px 12px;color:#1a0533}
+ .bar{height:16px;border-radius:999px;background:#e8e2ff;border:3px solid #1a0533;overflow:hidden;margin-bottom:14px}
+ .bar>i{display:block;height:100%;background:linear-gradient(90deg,#26890c,#7be495);width:100%;transition:width .3s linear}
+ .bar>i.low{background:linear-gradient(90deg,#e21b3c,#ff8f6b)}
+ .q{font-size:clamp(20px,4.5vw,28px);line-height:1.4;font-weight:900;margin:4px 0 16px;color:#1a0533}
+ .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ @media(max-width:520px){.opts{grid-template-columns:1fr}}
+ .opt{text-align:left;color:#fff;font-size:17px;display:flex;gap:10px;align-items:center;min-height:62px}
+ .opt .sh{font-size:22px;background:rgba(0,0,0,.25);border-radius:8px;padding:2px 9px}
+ .o0{background:#e21b3c;box-shadow:0 6px 0 #7d0d21}.o1{background:#1368ce;box-shadow:0 6px 0 #0a3a75}
+ .o2{background:#d89e00;box-shadow:0 6px 0 #7a5800}.o3{background:#26890c;box-shadow:0 6px 0 #14510a}
+ .opt:hover:not(:disabled){transform:translateY(-2px)}
+ .opt.sel{outline:5px solid #1a0533;outline-offset:-1px}
+ .opt.good{outline:6px solid #26890c;background:#fff!important;color:#26890c}
+ .opt.bad{background:#fff!important;color:#e21b3c;animation:sh .35s}
+ .opt:disabled{opacity:.92;cursor:default}
+ @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+ .feed{min-height:26px;margin-top:14px;font-weight:900;color:#46178f}
+ .exp{background:#fff3bf;border:3px solid #1a0533;border-radius:14px;padding:12px 14px;margin-top:10px;line-height:1.55;font-weight:bold;color:#1a0533}
+ .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:18px 0 6px}
+ .pod{text-align:center}
+ .pod .in{border:3px solid #1a0533;border-radius:14px 14px 0 0;color:#fff;font-weight:900;padding-top:8px;width:110px}
+ .pod .e{font-size:40px}.pod .n{font-weight:900;font-size:14px;word-break:break-word}
+ .p1 .in{background:#d89e00;height:120px}.p2 .in{background:#8a93a6;height:84px}.p3 .in{background:#b06a3b;height:58px}
+ table{width:100%;border-collapse:collapse;margin:14px 0;color:#1a0533}th,td{padding:10px;border-bottom:2px solid #e8e2ff;text-align:left;font-weight:bold}
+ .teamwin{font-size:clamp(22px,5.5vw,34px);text-align:center;font-weight:900;text-transform:uppercase}
+ .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px}
+ .chip{background:#f3efff;border:2px solid #1a0533;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900;color:#46178f}
+ .confetti{position:fixed;top:-14px;width:10px;height:15px;z-index:99;animation:fall linear forwards}
+ @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+ .hidden{display:none!important}.center{text-align:center}.small{font-size:13px;opacity:.8;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Edebiyat <span class="y">Düellosu</span> ⚔️</h1>
+ <div class="sub">9. sınıf edebiyatı • 1v1 • 2v2 • 3v3 • Herkes Tek</div>
+
+ <!-- ANA SAYFA -->
+ <section id="home" class="card">
+  <label>🏷️ ADIN NE OLSUN?</label>
+  <input id="name" maxlength="16" placeholder="örn. Ahmet" autocomplete="off">
+  <label>🎮 OYUN MODUNU SEÇ <span class="hint">(oda kurarken)</span></label>
+  <div class="modes" id="modes">
+   <div class="mode sel" data-m="1v1"><div class="e">🥊</div><div class="t">1v1</div><div class="d">2 kişi düello</div></div>
+   <div class="mode" data-m="2v2"><div class="e">👥</div><div class="t">2v2</div><div class="d">4 kişi, 2 takım</div></div>
+   <div class="mode" data-m="3v3"><div class="e">🛡️</div><div class="t">3v3</div><div class="d">6 kişi, 2 takım</div></div>
+   <div class="mode" data-m="ffa"><div class="e">🎪</div><div class="t">Herkes Tek</div><div class="d">2-12 kişi kapışması</div></div>
+  </div>
+  <label>🦸 KARAKTERİNİ SEÇ</label>
+  <div class="chars" id="chars"></div>
+  <button class="main" id="createBtn">🏰 Oda Oluştur</button>
+  <label>🔑 ODA KODUN VARSA KATIL</label>
+  <div class="row">
+   <input id="code" maxlength="5" placeholder="ABC42" style="text-transform:uppercase" autocomplete="off">
+   <button id="joinBtn">Katıl →</button>
+  </div>
+  <div class="err" id="homeErr"></div>
+  <div class="chips"><span class="chip">Şiir Bilgisi</span><span class="chip">Cümlenin Öğeleri</span><span class="chip">Sözcük Türleri</span><span class="chip">Anlatım Türleri</span><span class="chip">Edebiyat Tarihi</span><span class="chip">Noktalama</span></div>
+  <p class="hint" style="text-align:center">Aynı soru herkese gelir, 15 saniye var. Doğru = 100 puan + hız bonusu, ilk doğruya +20!</p>
+ </section>
+
+ <!-- LOBİ -->
+ <section id="lobby" class="card hidden">
+  <div class="center small">ODA KODU — ARKADAŞLARINA GÖNDER 📣</div>
+  <div class="code" id="roomCode">-----</div>
+  <button class="ghost" id="copyBtn" style="width:auto;display:block;margin:0 auto">📋 Kodu Kopyala</button>
+  <div class="center" style="font-weight:900;margin-top:12px" id="modeLabel">Mod</div>
+  <div class="slots" id="slots"></div>
+  <button class="main" id="startBtn" disabled>Başlat</button>
+  <div class="err" id="lobbyErr"></div>
+  <button class="ghost" id="leave1">Odadan Ayrıl</button>
+ </section>
+
+ <!-- OYUN -->
+ <section id="game" class="card hidden">
+  <div class="scoreboard">
+   <div class="sc"><div class="nm" id="scYouName">Sen</div><div class="v" id="scYou">0</div></div>
+   <div class="mid" id="scMid">VS</div>
+   <div class="sc"><div class="nm" id="scOppName">Rakip</div><div class="v" id="scOpp">0</div></div>
+  </div>
+  <div class="meta"><span id="qCount">Soru 1/10</span><span class="cat" id="qCat">—</span><span id="qTime">⏱ 15</span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="q" id="qText">…</div>
+  <div class="opts" id="opts"></div>
+  <div class="feed" id="feed"></div>
+  <div class="exp hidden" id="exp"></div>
+ </section>
+
+ <!-- SONUÇ -->
+ <section id="result" class="card hidden">
+  <div id="resHead"></div>
+  <table><thead><tr><th>Sıra</th><th>Oyuncu</th><th>Doğru</th><th>Puan</th></tr></thead><tbody id="resRows"></tbody></table>
+  <button class="main" id="rematchBtn">🔁 Rövanş</button>
+  <div class="center small" id="rematchInfo" style="margin-top:8px"></div>
+  <button class="ghost" id="leave2">Ana Sayfaya Dön</button>
+ </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SHAPES=["▲","◆","●","■"];
+const FALLBACK=[["tilki","🦊","Kurnaz Tilki"],["baykus","🦉","Bilge Baykuş"],["ejder","🐉","Kalem Ejderi"],["aslan","🦁","Aslan Kral"],["panda","🐼","Sakin Panda"],["unicorn","🦄","Işıl Tekboynuz"],["kurbaga","🐸","Zıpzıp Kurbağa"],["robot","🤖","Bilgin Robot"]];
+let S=null,pollTimer=null,myChoice=null,selChar="tilki",selMode="1v1",confettiDone=false,lastLobbyKey="";
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({error:"Sunucu hatası"}));if(!r.ok)throw new Error(d.error||"Bir şeyler ters gitti");return d;}
+function saveSession(){localStorage.setItem("ede_duel",JSON.stringify(S));}
+function clearSession(){localStorage.removeItem("ede_duel");S=null;stopPoll();show("home");}
+function show(id){["home","lobby","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo({top:0});}
+function startPoll(){stopPoll();pollTimer=setInterval(poll,600);}
+function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
+function renderChars(list){
+ $("chars").innerHTML=list.map(c=>`<div class="ch${c[0]===selChar?" sel":""}" data-c="${c[0]}"><div class="e">${c[1]}</div><div class="n">${c[2]}</div></div>`).join("");
+ document.querySelectorAll(".ch").forEach(el=>el.onclick=()=>{selChar=el.dataset.c;renderChars(list);});
+}
+async function loadChars(){try{const d=await(await fetch("/api/meta")).json();renderChars(d.characters.map(c=>[c.id,c.emoji,c.name]));}catch(e){renderChars(FALLBACK);}}
+document.querySelectorAll(".mode").forEach(el=>el.onclick=()=>{selMode=el.dataset.m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===el));});
+loadChars();
+
+async function enterRoom(code,pid,name){S={code,pid,name};saveSession();confettiDone=false;lastLobbyKey="";render._q=0;render._r=null;await poll();startPoll();}
+async function poll(){
+ if(!S)return;
+ try{const r=await fetch(`/api/state?code=${encodeURIComponent(S.code)}&pid=${S.pid}`);const d=await r.json();if(!r.ok)throw new Error(d.error||"Oturum düştü");render(d);}
+ catch(e){clearSession();$("homeErr").textContent=e.message;}
+}
+const meOf=d=>d.players.find(p=>p.pid===d.you);
+const oppOf=d=>d.players.find(p=>p.pid!==d.you);
+const teamName=t=>t==="A"?'<span class="badge bA">🔵 A TAKIMI</span>':t==="B"?'<span class="badge bB">🔴 B TAKIMI</span>':"";
+
+function render(d){
+ if(d.state==="lobby"){
+  show("lobby");$("roomCode").textContent=d.code;$("modeLabel").textContent="🎮 "+d.mode_label+" • "+d.players.length+"/"+d.max_players+" oyuncu";
+  const key=JSON.stringify(d.players.map(p=>[p.pid,p.team]));
+  if(key!==lastLobbyKey){
+   lastLobbyKey=key;
+   const sorted=[...d.players].sort((a,b)=>(a.team||"").localeCompare(b.team||""));
+   let html=sorted.map(p=>`<div class="slot" style="border-color:${p.color}"><div class="e">${p.avatar}</div><div class="n">${p.name}${p.pid===d.you?" (Sen)":""}${p.is_host?" 👑":""}</div><div class="n" style="font-size:12px">${p.char_name}</div>${teamName(p.team)}</div>`).join("");
+   for(let i=d.players.length;i<d.max_players;i++)html+=`<div class="slot empty"><div class="e">➕</div><div class="n">Boş yer</div><div class="hint">arkadaş bekleniyor</div></div>`;
+   $("slots").innerHTML=html;
+  }
+  const sb=$("startBtn"),full=d.team_scores?d.players.length>=d.max_players:d.players.length>=2;
+  sb.disabled=!(d.is_host&&full);
+  sb.textContent=d.is_host?(d.team_scores?`⚔️ Başlat (${d.players.length}/${d.max_players})`:`⚔️ Düelloyu Başlat (${d.players.length} oyuncu)`):"Ev sahibinin başlatması bekleniyor…";
+  return;
+ }
+ if(d.state==="playing"&&d.question){
+  show("game");
+  const me=meOf(d),op=oppOf(d),q=d.question;
+  $("scYouName").textContent=me.avatar+" "+me.name+(me.team?" "+(me.team==="A"?"🔵":"🔴"):"");
+  $("scYou").textContent=me.score;
+  if(d.team_scores){$("scMid").innerHTML=`<span style="color:#1368ce">🔵 ${d.team_scores.A}</span><span style="color:#e21b3c">🔴 ${d.team_scores.B}</span><span class="small">TAKIMLAR</span>`;}
+  else{$("scMid").textContent="VS";}
+  const others=d.players.filter(p=>p.pid!==d.you).sort((a,b)=>b.score-a.score);
+  const top= d.team_scores? d.players.filter(p=>p.team===me.team&&p.pid!==d.you).sort((a,b)=>b.score-a.score)[0] : others[0];
+  $("scOppName").textContent=top?(top.avatar+" "+top.name+(d.team_scores?" (takım arkadaşın)":"")):"—";
+  $("scOpp").textContent=top?top.score:0;
+  $("qCount").textContent=`Soru ${q.index}/${q.total}`;$("qCat").textContent=q.cat;
+  const tl=q.time_left,frac=d.time_limit?tl/d.time_limit:0;
+  $("barFill").style.width=(frac*100)+"%";$("barFill").classList.toggle("low",tl<=5&&!q.revealed);
+  $("qTime").textContent=q.revealed?"✓":`⏱ ${Math.ceil(tl)}`;
+  if(q.index!==(render._q||0)||q.revealed!==render._r){
+   render._q=q.index;render._r=q.revealed;if(!q.revealed)myChoice=null;
+   $("qText").textContent=q.text;$("opts").innerHTML="";
+   q.options.forEach((o,i)=>{const b=document.createElement("button");b.className="opt o"+i;b.innerHTML=`<span class="sh">${SHAPES[i]}</span><span></span>`;b.children[1].textContent=o;b.onclick=()=>answer(i);b.id="opt"+i;$("opts").appendChild(b);});
+   $("exp").classList.add("hidden");$("feed").textContent="";
+   if(q.revealed)showReveal(d);
+  }
+  if(!q.revealed){
+   const done=d.players.filter(p=>p.answered).length;
+   if(myChoice!==null){markMine();$("feed").textContent=`Cevabın kilitlendi 🔒 ${done}/${d.players.length} kişi cevapladı`;}
+   else $("feed").textContent=done?`⚡ ${done} kişi cevapladı, sıra sende! (${done}/${d.players.length})`:"";
+  }
+  return;
+ }
+ if(d.state==="finished"){
+  show("result");
+  const me=meOf(d),rows=[...d.players].sort((a,b)=>b.score-a.score);
+  let head="";
+  if(d.winner==="A"||d.winner==="B"){
+   const w=d.winner==="A"?"🔵 A TAKIMI":"🔴 B TAKIMI";
+   head=`<div class="teamwin">${d.winner==="A"?"🔵":"🔴"} ${w} KAZANDI!</div><div class="center small">Skor: 🔵 ${d.team_scores.A} — ${d.team_scores.B} 🔴</div>`;
+   if(d.winner===me.team){confettiDone||(confettiDone=true,confetti());}
+  }else if(d.winner==="tie"){head=`<div class="teamwin">🤝 BERABERE!</div><div class="center small">Herkes edebiyatçı çıktı.</div>`;}
+  else{
+   const pod=[rows[1],rows[0],rows[2]].map((p,i)=>p?`<div class="pod ${["p2","p1","p3"][i]}"><div class="e">${p.avatar}</div><div class="n">${p.name}</div><div class="in">${[2,1,3][i]}<br>${p.score}</div></div>`:"").join("");
+   head=`<div class="teamwin">${rows[0].pid===d.you?"🏆 KAZANDIN!":"🏆 "+rows[0].name+" KAZANDI!"}</div><div class="podium">${pod}</div>`;
+   if(rows[0].pid===d.you&&!confettiDone){confettiDone=true;confetti();}
+  }
+  $("resHead").innerHTML=head;
+  $("resRows").innerHTML=rows.map((p,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||(i+1)+"."}</td><td>${p.avatar} ${p.name}${p.pid===d.you?" ⭐":""} ${teamName(p.team)}</td><td>${p.correct}</td><td><b>${p.score}</b></td></tr>`).join("");
+  $("rematchInfo").textContent=d.rematch_votes?`${d.rematch_votes}/${d.players.length} oyuncu rövanşa hazır…`:"";
+ }
+}
+function markMine(){for(let i=0;i<4;i++){const b=$("opt"+i);if(b){b.disabled=true;b.classList.toggle("sel",i===myChoice);}}}
+function showReveal(d){
+ document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+ const mine=(d.results||[]).find(r=>r.pid===d.you);
+ if(mine){myChoice=mine.choice;markMine();}
+ const good=$("opt"+d.correct_idx);if(good)good.classList.add("good");
+ if(mine&&mine.choice!==null&&mine.choice!==d.correct_idx){const b=$("opt"+mine.choice);if(b)b.classList.add("bad");}
+ const done=(d.results||[]).filter(r=>r.choice!==null).length;
+ let msg=mine&&mine.correct?`✅ Doğru! +${mine.points} puan`:mine&&mine.choice===null?"⏰ Süre doldu, cevap veremedin.":`❌ Yanlış. Doğru cevap ${SHAPES[d.correct_idx]} şıkkıydı.`;
+ msg+=` • ${done}/${d.results.length} kişi cevap verdi.`;
+ $("feed").textContent=msg;
+ if(d.explanation){$("exp").textContent="📖 "+d.explanation;$("exp").classList.remove("hidden");}
+}
+async function answer(i){
+ if(myChoice!==null||!S)return;myChoice=i;
+ try{const d=await api("/api/answer",{code:S.code,pid:S.pid,choice:i});render(d);}catch(e){myChoice=null;$("feed").textContent=e.message;}
+}
+function confetti(){for(let n=0;n<45;n++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=["#e21b3c","#1368ce","#d89e00","#26890c","#ffd21f"][n%5];c.style.animationDuration=(1.6+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*0.6)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}}
+$("createBtn").onclick=async()=>{$("homeErr").textContent="";const name=$("name").value.trim();if(!name){$("homeErr").textContent="Önce adını yaz.";return;}try{const d=await api("/api/create",{name,mode:selMode,avatar:selChar});enterRoom(d.code,d.pid,d.name);}catch(e){$("homeErr").textContent=e.message;}};
+$("joinBtn").onclick=async()=>{$("homeErr").textContent="";const name=$("name").value.trim(),code=$("code").value.trim().toUpperCase();if(!name){$("homeErr").textContent="Önce adını yaz.";return;}if(code.length<4){$("homeErr").textContent="Oda kodunu eksiksiz yaz.";return;}try{const d=await api("/api/join",{name,code,avatar:selChar});enterRoom(d.code,d.pid,d.name);}catch(e){$("homeErr").textContent=e.message;}};
+$("code").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase());
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(S.code);$("copyBtn").textContent="✅ Kopyalandı!";setTimeout(()=>$("copyBtn").textContent="📋 Kodu Kopyala",1500);}catch(e){}};
+$("startBtn").onclick=async()=>{try{render(await api("/api/start",{code:S.code,pid:S.pid}));}catch(e){$("lobbyErr").textContent=e.message;}};
+$("rematchBtn").onclick=async()=>{try{const d=await api("/api/rematch",{code:S.code,pid:S.pid});if(d.state==="playing")confettiDone=false;render(d);}catch(e){$("rematchInfo").textContent=e.message;}};
+async function leaveRoom(){if(S){try{await api("/api/leave",{code:S.code,pid:S.pid});}catch(e){}}clearSession();}
+$("leave1").onclick=leaveRoom;$("leave2").onclick=leaveRoom;
+try{const saved=JSON.parse(localStorage.getItem("ede_duel")||"null");if(saved&&saved.pid){S=saved;poll().then(()=>{if(S)startPoll();});}}catch(e){}
+</script>
+</body>
+</html>

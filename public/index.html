@@ -78,9 +78,27 @@
  .confetti{position:fixed;top:-14px;width:10px;height:15px;z-index:99;animation:fall linear forwards}
  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
  .hidden{display:none!important}.center{text-align:center}.small{font-size:13px;opacity:.8;font-weight:bold}
+ button{transition:transform .12s,box-shadow .12s}
+ button:active:not(:disabled){transform:scale(.93)!important}
+ @keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+ @keyframes selPop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-2deg)}100%{transform:scale(1.04)}}
+ @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+ @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.2deg) scale(1.02)}75%{transform:rotate(1.2deg) scale(1.02)}}
+ @keyframes urg{0%,100%{transform:scale(1);color:#46178f}50%{transform:scale(1.3);color:#e21b3c}}
+ @keyframes riseIn{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+ .card{animation:fadeUp .4s both}
+ .main:hover:not(:disabled){animation:wig .45s ease-in-out}
+ .opt{animation:popIn .35s both}
+ .opt.good{animation:selPop .35s both}
+ .mode.sel,.ch.sel{animation:selPop .3s both}
+ #qTime.urgent{animation:urg .5s infinite;display:inline-block}
+ .pod .in{animation:riseIn .6s both}
+ .p3 .in{animation-delay:.1s}.p2 .in{animation-delay:.25s}.p1 .in{animation-delay:.4s}
+ .snd{position:fixed;top:12px;right:12px;z-index:60;background:#ffd21f;color:#1a0533;border:3px solid #1a0533;border-radius:999px;padding:8px 13px;font-size:18px;box-shadow:0 4px 0 #1a0533}
 </style>
 </head>
 <body>
+<button id="sndBtn" class="snd" title="Sesi aç/kapat">🔊</button>
 <div class="wrap">
  <h1>Edebiyat <span class="y">Düellosu</span> ⚔️</h1>
  <div class="sub">9. sınıf edebiyatı • 1v1 • 2v2 • 3v3 • Herkes Tek</div>
@@ -151,6 +169,20 @@ const $=id=>document.getElementById(id);
 const SHAPES=["▲","◆","●","■"];
 const FALLBACK=[["tilki","🦊","Kurnaz Tilki"],["baykus","🦉","Bilge Baykuş"],["ejder","🐉","Kalem Ejderi"],["aslan","🦁","Aslan Kral"],["panda","🐼","Sakin Panda"],["unicorn","🦄","Işıl Tekboynuz"],["kurbaga","🐸","Zıpzıp Kurbağa"],["robot","🤖","Bilgin Robot"]];
 let S=null,pollTimer=null,myChoice=null,selChar="tilki",selMode="1v1",confettiDone=false,lastLobbyKey="";
+let AC=null,soundOn=true,lastTick=0;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC;}
+function tone(f,d=.12,type="triangle",v=.15,when=0){if(!soundOn)return;const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03);}catch(e){}}
+const sfx={
+ click:()=>tone(700,.08,"triangle",.12),
+ select:()=>{tone(660,.09,"triangle",.14);tone(990,.12,"triangle",.14,.07);},
+ correct:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.16,"triangle",.16,i*.09));},
+ wrong:()=>{tone(220,.25,"sawtooth",.1);tone(160,.3,"sawtooth",.1,.12);},
+ tick:()=>tone(1000,.05,"square",.07),
+ win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.16,i*.13));}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button,.mode,.ch");if(!b)return;ac();if(b.classList.contains("opt")||b.classList.contains("mode")||b.classList.contains("ch")||b.id==="sndBtn")return;sfx.click();});
+const sndBtnEl=document.getElementById("sndBtn");
+if(sndBtnEl)sndBtnEl.onclick=()=>{soundOn=!soundOn;sndBtnEl.textContent=soundOn?"🔊":"🔇";if(soundOn){ac();sfx.select();}};
 async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({error:"Sunucu hatası"}));if(!r.ok)throw new Error(d.error||"Bir şeyler ters gitti");return d;}
 function saveSession(){localStorage.setItem("ede_duel",JSON.stringify(S));}
 function clearSession(){localStorage.removeItem("ede_duel");S=null;stopPoll();show("home");}
@@ -159,10 +191,10 @@ function startPoll(){stopPoll();pollTimer=setInterval(poll,600);}
 function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;}
 function renderChars(list){
  $("chars").innerHTML=list.map(c=>`<div class="ch${c[0]===selChar?" sel":""}" data-c="${c[0]}"><div class="e">${c[1]}</div><div class="n">${c[2]}</div></div>`).join("");
- document.querySelectorAll(".ch").forEach(el=>el.onclick=()=>{selChar=el.dataset.c;renderChars(list);});
+ document.querySelectorAll(".ch").forEach(el=>el.onclick=()=>{selChar=el.dataset.c;sfx.select();renderChars(list);});
 }
 async function loadChars(){try{const d=await(await fetch("/api/meta")).json();renderChars(d.characters.map(c=>[c.id,c.emoji,c.name]));}catch(e){renderChars(FALLBACK);}}
-document.querySelectorAll(".mode").forEach(el=>el.onclick=()=>{selMode=el.dataset.m;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===el));});
+document.querySelectorAll(".mode").forEach(el=>el.onclick=()=>{selMode=el.dataset.m;sfx.select();document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("sel",x===el));});
 loadChars();
 
 async function enterRoom(code,pid,name){S={code,pid,name};saveSession();confettiDone=false;lastLobbyKey="";render._q=0;render._r=null;await poll();startPoll();}
@@ -206,10 +238,11 @@ function render(d){
   const tl=q.time_left,frac=d.time_limit?tl/d.time_limit:0;
   $("barFill").style.width=(frac*100)+"%";$("barFill").classList.toggle("low",tl<=5&&!q.revealed);
   $("qTime").textContent=q.revealed?"✓":`⏱ ${Math.ceil(tl)}`;
+  {const sec=Math.ceil(tl);$("qTime").classList.toggle("urgent",!q.revealed&&sec<=5&&sec>0);if(!q.revealed&&sec<=5&&sec>0&&sec!==lastTick){lastTick=sec;sfx.tick();}}
   if(q.index!==(render._q||0)||q.revealed!==render._r){
-   render._q=q.index;render._r=q.revealed;if(!q.revealed)myChoice=null;
+   render._q=q.index;render._r=q.revealed;if(!q.revealed){myChoice=null;lastTick=0;}
    $("qText").textContent=q.text;$("opts").innerHTML="";
-   q.options.forEach((o,i)=>{const b=document.createElement("button");b.className="opt o"+i;b.innerHTML=`<span class="sh">${SHAPES[i]}</span><span></span>`;b.children[1].textContent=o;b.onclick=()=>answer(i);b.id="opt"+i;$("opts").appendChild(b);});
+   q.options.forEach((o,i)=>{const b=document.createElement("button");b.className="opt o"+i;b.innerHTML=`<span class="sh">${SHAPES[i]}</span><span></span>`;b.children[1].textContent=o;b.style.animationDelay=(i*0.07)+"s";b.onclick=()=>answer(i);b.id="opt"+i;$("opts").appendChild(b);});
    $("exp").classList.add("hidden");$("feed").textContent="";
    if(q.revealed)showReveal(d);
   }
@@ -227,12 +260,12 @@ function render(d){
   if(d.winner==="A"||d.winner==="B"){
    const w=d.winner==="A"?"🔵 A TAKIMI":"🔴 B TAKIMI";
    head=`<div class="teamwin">${d.winner==="A"?"🔵":"🔴"} ${w} KAZANDI!</div><div class="center small">Skor: 🔵 ${d.team_scores.A} — ${d.team_scores.B} 🔴</div>`;
-   if(d.winner===me.team){confettiDone||(confettiDone=true,confetti());}
+   if(d.winner===me.team&&!confettiDone){confettiDone=true;confetti();sfx.win();}
   }else if(d.winner==="tie"){head=`<div class="teamwin">🤝 BERABERE!</div><div class="center small">Herkes edebiyatçı çıktı.</div>`;}
   else{
    const pod=[rows[1],rows[0],rows[2]].map((p,i)=>p?`<div class="pod ${["p2","p1","p3"][i]}"><div class="e">${p.avatar}</div><div class="n">${p.name}</div><div class="in">${[2,1,3][i]}<br>${p.score}</div></div>`:"").join("");
    head=`<div class="teamwin">${rows[0].pid===d.you?"🏆 KAZANDIN!":"🏆 "+rows[0].name+" KAZANDI!"}</div><div class="podium">${pod}</div>`;
-   if(rows[0].pid===d.you&&!confettiDone){confettiDone=true;confetti();}
+   if(rows[0].pid===d.you&&!confettiDone){confettiDone=true;confetti();sfx.win();}
   }
   $("resHead").innerHTML=head;
   $("resRows").innerHTML=rows.map((p,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||(i+1)+"."}</td><td>${p.avatar} ${p.name}${p.pid===d.you?" ⭐":""} ${teamName(p.team)}</td><td>${p.correct}</td><td><b>${p.score}</b></td></tr>`).join("");
@@ -250,10 +283,11 @@ function showReveal(d){
  let msg=mine&&mine.correct?`✅ Doğru! +${mine.points} puan`:mine&&mine.choice===null?"⏰ Süre doldu, cevap veremedin.":`❌ Yanlış. Doğru cevap ${SHAPES[d.correct_idx]} şıkkıydı.`;
  msg+=` • ${done}/${d.results.length} kişi cevap verdi.`;
  $("feed").textContent=msg;
+ if(mine&&mine.correct)sfx.correct();else if(mine&&mine.choice!==null)sfx.wrong();
  if(d.explanation){$("exp").textContent="📖 "+d.explanation;$("exp").classList.remove("hidden");}
 }
 async function answer(i){
- if(myChoice!==null||!S)return;myChoice=i;
+ if(myChoice!==null||!S)return;myChoice=i;sfx.click();
  try{const d=await api("/api/answer",{code:S.code,pid:S.pid,choice:i});render(d);}catch(e){myChoice=null;$("feed").textContent=e.message;}
 }
 function confetti(){for(let n=0;n<45;n++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=["#e21b3c","#1368ce","#d89e00","#26890c","#ffd21f"][n%5];c.style.animationDuration=(1.6+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*0.6)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}}
